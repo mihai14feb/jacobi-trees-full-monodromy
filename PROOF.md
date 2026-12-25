@@ -1,151 +1,172 @@
-# Full symmetric monodromy (Conjecture 16.1 of arXiv 2611.29381, Y. Watanabe)
+# Full symmetric monodromy for periodic Jacobi matrices on trees: the proof
 
-First proof, on paper, 25 December 2026. Not refereed and not formalized. The proof that is verified in Lean 4 takes a different, shorter route:
-see the [paper](paper/jacobi-trees-full-monodromy.pdf).
+This is the proof of Conjecture 16.1 of Y. Watanabe, [arXiv 2611.29381](https://arxiv.org/abs/2611.29381), for every finite connected multigraph. It is the same proof as in the [paper](paper/jacobi-trees-full-monodromy.pdf), and the Lean 4 proof in [lean/JacobiMonodromy](lean/JacobiMonodromy) follows these steps. The names of the Lean theorems are given at each statement. An earlier proof by a different route is in [EARLIER_PROOF.md](EARLIER_PROOF.md).
 
-## Statement
+25 December 2026. Verified in Lean 4, not refereed.
 
-G = (V, E) finite connected loopless multigraph, n = |V|, omega_e = w_e^2.
-Covariance system, unknowns V_i != 0 and f_e:
+## 1. The result
 
-    (D_i - z) V_i = 1 + sum_{e at i} f_e,      f_e (1 + f_e) = omega_e V_i V_j   (e = ij).        (1)
+Let $`G = (V, E)`$ be a finite connected multigraph. Loops are allowed, and a loop has two ends at its vertex. Let $`D \in \mathbb{C}^V`$ and $`w \in \mathbb{C}^E`$. For an energy $`z \in \mathbb{C}`$ consider the system
 
-Sheets for small omega are labelled by the leafless edge sets S (d_S(i) != 1 for all i): f_e -> -1 on S,
-f_e -> 0 off S. Let LL(G) be the set of leafless sets, L(G) = |LL(G)|.
+```math
+(D_i - z)\, V_i = 1 + \sum_{e \ni i} f_e \quad (i \in V), \qquad f_e (1 + f_e) = w_e^2\, V_i V_j \quad (e = ij \in E), \tag{1}
+```
 
-**Theorem.** For generic (D, w) the monodromy group over the z-line is Sym(LL(G)).
+where the sum runs over the edge ends at $`i`$. A solution $`(V, f)`$ is **admissible** if all $`V_i`$ are nonzero.
 
-Notation: Gamma(G) = monodromy group over the whole space of (D, omega), D in C^n, omega in (C*)^E
-(z absorbed in D). More generally (G, c) is the system with integer constants c_i in place of 1.
+A set $`S \subseteq E`$ is **leafless** if no vertex has degree one in $`S`$. Let $`L(G)`$ be the number of leafless sets. Watanabe proved that for generic $`(D, w)`$ and all but finitely many $`z`$ there are exactly $`L(G)`$ admissible solutions, and that a loop of energies can carry every solution to every other one.
 
-## Step 1. Gamma(G) is transitive
+> **Theorem 1.** Let $`G`$ be a finite connected multigraph. There is a nonzero polynomial $`P`$ in the variables $`(D, w)`$ such that the following holds whenever $`P(D, w) \neq 0`$. There is a finite set $`F \subset \mathbb{C}`$ such that the admissible solutions with $`z \notin F`$ form a covering of $`\mathbb{C} \setminus F`$ with $`L(G)`$ sheets, and every permutation of every fibre comes from a loop in $`\mathbb{C} \setminus F`$.
+>
+> Lean: `exists_generic_hasFullMonodromy`; for loopless graphs `conjecture161`.
 
-(1) solves for D_i = (1 + sum f)/V_i and omega_e = f_e(1+f_e)/(V_i V_j). So the total space of solutions is
-an open subset of the (V, f)-space, hence irreducible. Its degree over (D, omega) is L(G): at omega = 0 the
-quadrics f_e(1+f_e) = omega_e s_i s_j/(D_i D_j), s_i = 1 + sum f, have 2^|E| simple solutions, and the ones
-of non-leafless sets keep some s_i = 0 identically: a vertex i of degree 1 in S gives s_i = 0 at omega = 0, the locus V_i = 0
-is a subsystem, and by uniqueness of the simple solution the sheet stays in it.
+A nonzero polynomial does not vanish at all real points, so the theorem also holds for generic real coefficients.
 
-No solution escapes to infinity as omega -> 0 with D in (C*)^n fixed. Let M = max |f_e|. The vertex equations give
-|V_i| = O(1 + M), so at an edge e = ij with |f_e| = M we get |f_e (1 + f_e)| = |omega_e V_i V_j| = O(|omega| (1 + M)^2). If M
-were unbounded, the left side would grow like M^2, which is impossible for small omega. So near omega = 0 all solutions are bounded and are power series
-in omega. The same holds with integer constants c_i in place of 1.
+## 2. Couplings
 
-## Step 2. Restriction to subgraphs
+For $`f \in \mathbb{C}^E`$ let $`n_i(f) = 1 + \sum_{e \ni i} f_e`$. If $`z`$ is different from all $`D_i`$, then (1) gives $`V_i = n_i(f) / (D_i - z)`$, and the admissible solutions correspond to the $`f`$ with all $`n_i(f) \neq 0`$ and
 
-Put omega_e = 0 for e in T'. The sheets split according to T1 = {e in T' : f_e = -1}; on T1 they solve the
-system of G - T' with constants c_i = 1 - d_{T1}(i). All sheets stay simple in the T'-directions
-(1 + 2 f_e = +-1), so a loop in the parameters of G - T' lifts to omega_{T'} small and nonzero with the same
-permutation. Hence, taking T1 empty:
+```math
+C_e(f) := \frac{f_e (1 + f_e)}{n_i(f)\, n_j(f)} = c_e, \quad \text{where} \quad c_e = \frac{w_e^2}{(D_i - z)(D_j - z)} \quad (e = ij). \tag{2}
+```
 
-* e not a bridge: elements of Gamma(G) induce on A_e = {S : e not in S} = LL(G-e) all of Gamma(G-e);
-* b a bridge, G - b = G1 + G2: on A_b = LL(G1) x LL(G2) they induce all of Gamma(G1) x Gamma(G2).
+We study (2) for arbitrary **couplings** $`c \in \mathbb{C}^E`$. A solution $`f`$ is **simple** if all $`n_i(f) \neq 0`$ and the derivative of the map $`C`$ at $`f`$ is invertible. Near a simple solution $`C`$ is a local homeomorphism. We use two facts from Watanabe's paper. They are stated there for loopless graphs, and his [formalization](https://github.com/ywatanabex/gaussian-bp-jacobi-lean) proves them for all finite multigraphs.
 
-## Step 3. Key lemma
+- **(W1)** For $`c`$ outside the zero set of a nonzero polynomial, (2) has exactly $`L(G)`$ solutions with all $`n_i(f) \neq 0`$, and they are simple.
+- **(W2)** For all $`(D, w)`$ and all but finitely many $`z`$, the system (1) has exactly $`L(G)`$ admissible solutions, and they are simple.
 
-Let G0 be connected with exactly one cycle C (|E0| = n), and let c_i <= 1 be integers.
-Let N be the closure of the set of (D, omega) with
+Let $`U(G)`$ be the set of all $`c \in \mathbb{C}^E`$ with at least $`L(G)`$ simple solutions. Simple solutions persist when $`c`$ moves a little. So $`U(G)`$ is open, and by (W1) no $`c`$ has more than $`L(G)`$ simple solutions. Hence the simple solutions form a covering of $`U(G)`$ with $`L(G)`$ sheets (Lean: `isCoveringMap_coupling`). For $`c = 0`$ the solutions are $`f_e \in \{0, -1\}`$. If $`S`$ is the set where $`f_e = -1`$, then $`n_i = 1 - \deg_S(i)`$, so the solution is admissible if and only if $`S`$ is leafless, and then it is simple. So $`0 \in U(G)`$, and the sheets over $`0`$ are labelled by the leafless sets.
 
-    D_i u_i = - sum_{e=ij} w_e u_j,    u in (C*)^n, w in (C*)^{E0} free,
+Let $`\Gamma(G)`$ be the group of the permutations of the fibre over $`0`$ given by the loops in $`U(G)`$ (Lean: `loopGroup`).
 
-that is det(D + A_w) = 0. N is an irreducible hypersurface, and the z-direction is transversal to it at a
-generic point because sum u_i^2 != 0.
+> **Lemma 2.** The covering space over $`U(G)`$ is path connected. So $`U(G)`$ is path connected and $`\Gamma(G)`$ is transitive.
+>
+> Lean: `isPathConnected_solSet`, `exists_mem_loopGroup`.
 
-**Lemma.** A small z-circle around a generic p in N acts on the sheets of (G0, c)
-(a) as the swap of the two sheets {} and C if c = (1,...,1);  (b) trivially otherwise.
+*Proof.* The covering space is an open subset of $`\mathbb{C}^E`$. By (W1) it contains the complement of the zero set of a nonzero polynomial in $`f`$; the polynomial is nonzero because $`C`$ is a local homeomorphism at $`f = 0`$. Such a complement is dense, and it is path connected because the complex line through two of its points meets the zero set in finitely many points. An open set with a dense path connected subset is path connected. ∎
 
-*Finite sheets are unramified (any c).* Suppose a solution (V, f) over a generic p in N is critical. By generic
-smoothness on a stratification of the critical set over N, the image of the differential is the tangent space
-of N, so the left kernel (alpha_i, beta_e) of the linearised system is the conormal of N:
+By Lemma 2 the choice of the base point does not matter: a path from $`c`$ to $`0`$ identifies the groups.
 
-    alpha_i V_i = u_i^2,     beta_e V_i V_j = - u_i u_j / w_e.
+## 3. One vertex
 
-The f_e-equation of the kernel is beta_e (1 + 2 f_e) = alpha_i + alpha_j. With V_i = u_i^2 x_i this gives
-1 + 2 f_e = - w_e u_i u_j (x_i + x_j). Since (1 + 2 f_e)^2 = 1 + 4 omega_e V_i V_j,
+> **Lemma 3.** If $`G`$ has only one vertex, then $`\Gamma(G) = \mathrm{Sym}`$. If $`x`$ is an edge, then some loop in $`U(G)`$ that starts at $`0`$ and moves only $`c_x`$ exchanges the sheets $`\varnothing`$ and $`\{x\}`$ and fixes all others.
+>
+> Lean: `exists_loop_swap`, `exists_loop_flip`, `IsBouquet.loopGroup_eq_top`.
 
-    x_i - x_j = +- 1/(w_e u_i u_j)     for every edge e = ij.
+*Proof.* All edges are loops, so all sets are leafless. Let only $`c_x = c`$ move, with $`c_y = 0`$ for $`y \neq x`$. Then $`f_y \in \{0, -1\}`$ is constant. If $`f_y = -1`$ for exactly $`m`$ edges $`y \neq x`$, then $`f = f_x`$ satisfies $`f (1 + f) = c\,(1 - 2m + 2f)^2`$. This is a quadratic equation with leading coefficient $`1 - 4c`$ and discriminant
 
-Going round C, some signed sum of the numbers 1/(w_e u_i u_j), e in C, is 0. That fails for generic (u, w).
+```math
+\Delta_m(c) = 1 + 4c\,(4m^2 - 1).
+```
 
-*No sheet tends to a point with some V_i = 0.* Let (V, f) be a finite solution over a generic p in N and let Z, not empty, be the set of i
-with V_i = 0. For e at Z we have f_e in {0, -1}, and the equations with V_Z = 0 and these f_e fixed form a subsystem: the system
-on G0 - Z with new integer constants. The parameters of G0 - Z are generic, because N can be solved for D_i with i in Z. So the solution
-is simple for the subsystem. In the directions V_Z the linearisation is diagonal, with entries
+The number $`n = 1 - 2m + 2f`$ is never $`0`$, because $`n = 0`$ would give $`f \in \{0, -1\}`$ and then $`n`$ is odd. So the solutions are simple as long as $`1 - 4c \neq 0`$ and $`\Delta_m(c) \neq 0`$, and the two solutions are exchanged by a loop if and only if $`\Delta_m`$ goes an odd number of times around $`0`$. Let $`\xi = e^{2\pi i s}`$, $`0 \le s \le 1`$.
 
-    D_i - sum_{e=ij, j not in Z} +- omega_e V_j,      i in Z.
+For $`c = (1 - \xi)/4`$ we have $`1 - 4c = \xi`$ and $`\Delta_m = 4m^2 - (4m^2 - 1)\,\xi`$. This goes once around $`0`$ for $`m = 0`$ and not at all for $`m \ge 1`$. So the loop exchanges $`\varnothing`$ and $`\{x\}`$ only.
 
-If all of them are nonzero, only one sheet passes through the point, and it lies in the subsystem V_Z = 0, so it is not admissible.
-It remains to exclude D_i = sum +- omega_e V_j on N for i in Z. Fix the D_k with k != i.
+For $`c = (\xi - 1)/12`$ we have $`1 - 4c = (4 - \xi)/3`$ and $`\Delta_m = 1 - r + r\,\xi`$ with $`r = (4m^2 - 1)/3`$. This goes around $`0`$ once for $`m \ge 1`$, since then $`r \ge 1`$, and not at all for $`m = 0`$. So the loop exchanges $`S`$ and $`S \cup \{x\}`$ for all nonempty $`S`$ without $`x`$, and it fixes $`\varnothing`$ and $`\{x\}`$.
 
-The right-hand side does not involve D_i. By Step 1 its finitely many branches are power series in omega near omega = 0, so they do not
-change when some omega_e goes once round 0.
+The first loops give the transpositions $`(\varnothing\ \{x\})`$. Conjugation with the second loops turns $`(\varnothing\ S)`$ into $`(\varnothing\ S \cup \{x\})`$. So $`\Gamma(G)`$ contains all transpositions $`(\varnothing\ S)`$, and these generate $`\mathrm{Sym}`$. ∎
 
-On N, D_i is a function of the other D_k and of w. This function has a nonzero part that is odd in w_e for e in C:
-- If i is on C, expand along row i, with M' the matrix D + A_w without row and column i. Then D_i = sum w_e w_e' (M'^-1)_{jj'}, and the two cycle edges at i
-  give the odd term, a nonzero multiple of prod_{e in C} w_e.
-- If i is not on C, let j be its neighbour towards C and K the component of G0 - i that contains C. Then
-  D_i = omega_{ij} ((D + A_w)_K^-1)_{jj} + (even terms). Go along the path from i to C. At the vertex r of C the entry is
-  det(K_r - r) / det(K_r), where K_r is the part of G0 on the side of C. The numerator is even and nonzero, and the denominator contains
-  the odd term +-2 prod_C w times a nonzero factor, so the quotient has a nonzero odd part. Each further step of the path is
-  x -> 1/(D_k - omega x - even terms), which keeps the odd part nonzero.
+## 4. Contraction of an edge
 
-So when omega_e, e in C, goes once round 0, D_i on N changes to another value, while every branch of the right-hand side returns.
-By the identity theorem the two do not agree on an open part of N, so they do not agree at a generic point.
+Let $`e`$ be an edge with two different ends $`i, j`$, and let $`G/e`$ be the graph in which $`e`$ is contracted. Its edges are the edges $`x \neq e`$ of $`G`$; let $`t(x) \in \{0, 1, 2\}`$ be the number of ends of $`x`$ in $`\{i, j\}`$. We say that $`x`$ **touches** $`e`$ if $`t(x) > 0`$. For $`\delta \in \mathbb{C}`$ and $`c' \in \mathbb{C}^{E \setminus e}`$ let $`\sigma_\delta(c') \in \mathbb{C}^E`$ be the couplings
 
-*Unbounded sheets.* Let U be the set of vertices where V_i has the highest pole order and V_i ~ y_i^2.
-Dividing (1) by V_i gives (D + A_s)[U] y = 0 for some signs s and y without zeros. For generic p in N this forces U = V
-and y proportional to u after switching. Put V_i = (u_i + tau eta_i)^2 / tau with eta orthogonal to u. Then
-(1), divided by tau, is an analytic system for (eta, T), t = tau T, invertible at tau = 0, and pairing it with u gives
+```math
+c_e = 1 - \delta, \qquad c_x = \delta^{t(x)}\, c'_x \quad (x \neq e).
+```
 
-    t = - kappa_0 tau / (u.u) + O(tau^2),     kappa_0 = sum_i (c_i - d_i/2) = sum_i (c_i - 1).
+A set $`T \subseteq E \setminus e`$ is **fat** if $`\deg_T(i) \ge 2`$, $`\deg_T(j) \ge 2`$ and $`\deg_T(k) \neq 1`$ for all other vertices $`k`$. Let $`\phi`$ be the number of fat sets.
 
-So there is one analytic curve, parametrised by tau. If c is not identically 1 then kappa_0 < 0, tau is analytic in t, and the
-sheet is a simple pole without ramification. This proves (b).
+> **Lemma 4.** $`L(G) = L(G/e) + \phi`$ and $`\phi < L(G/e)`$. In particular $`L(G) < 2\,L(G/e)`$.
+>
+> Lean: `leaflessCount_le` (with $`\le`$ in the first claim), `fatCount_lt`, `leaflessCount_lt`.
 
-*Case c = 1.* Now kappa_0 = 0, so t(tau) has order at least 2 at tau = 0. It is not identically 0: otherwise the preimage of N
-would have dimension at least dim N + 1, the dimension of the irreducible total space, and the projection would not be dominant.
-Different small tau give different solutions, because V determines tau: the square roots of V_i close to a multiple of u are fixed up to a
-common sign, and tau = (u.u)^2 / (sum u_i sqrt(V_i))^2. So the order of t(tau) is at most the number of sheets, L(G0) = 2.
-The order is therefore 2, and going round t = 0 exchanges the two sheets {} and C. This proves (a).
+*Proof.* Let $`p = \deg_T(i)`$ and $`q = \deg_T(j)`$ for a set $`T \subseteq E \setminus e`$ with $`\deg_T(k) \neq 1`$ at the other vertices. Then $`T`$ is leafless in $`G/e`$ if and only if $`p + q \neq 1`$. The set $`T`$ is leafless in $`G`$ if and only if $`p, q \neq 1`$, and $`T \cup \{e\}`$ is leafless in $`G`$ if and only if $`p, q \ge 1`$. At least one of these holds if and only if $`p + q \neq 1`$, and both hold if and only if $`T`$ is fat. This gives the first claim. Fat sets are leafless in $`G/e`$, and the empty set is not fat. ∎
 
-The same can be seen explicitly. A leaf k with edge ik gives f = omega V_i / D_k and D_i -> D_i - omega/D_k, so leaves can be eliminated. On the
-cycle the two sheets are V_i = +- M_i / sqrt(Delta^2 - 4 prod_C omega), where Delta +- 2 prod_C w are, up to sign, the determinants
-det(D + A) for the two sign classes.
+We say that $`c'`$ is **reachable** if there is a path in $`U(G)`$ from $`0`$ to a point $`c^0`$ with $`c^0_x = c'_x`$ for all $`x`$ that do not touch $`e`$, and along the whole path the couplings of $`e`$ and of all edges that touch $`e`$ are $`0`$.
 
-## Step 4. (empty set, C) is a transposition in Gamma(G) for every cycle C
+> **Proposition 5.** Let $`\gamma_1, \dots, \gamma_r`$ be loops in $`U(G/e)`$ at $`c'`$, and let all their points be reachable. Then for all small $`\delta \neq 0`$ the loops $`\sigma_\delta(\gamma_k)`$ lie in $`U(G)`$, and there is an injective map $`\varphi`$ from the solutions over $`c'`$ to the solutions over $`\sigma_\delta(c')`$ such that $`\sigma_\delta(\gamma_k)`$ acts on the image of $`\varphi`$ as $`\gamma_k`$ acts on the solutions over $`c'`$. If $`\gamma_k`$ moves only couplings of edges that touch $`e`$, then $`\sigma_\delta(\gamma_k)`$ fixes all other solutions.
+>
+> Lean: `exists_contraction`.
 
-Extend C to a connected spanning subgraph G0 whose only cycle is C, and set omega = 0 on T' = E - E(G0).
-By Step 2 the sheets split by T1 in T', with constants c_i = 1 - d_{T1}(i) <= 1, and c = (1,...,1) only for T1 empty.
-By the lemma the circle around N swaps {} and C and fixes all other sheets. It lifts to small nonzero omega_{T'}.
-The circle lies in a z-line, and it persists for all nearby coefficients.
+*Proof.* **Large solutions.** Let $`f`$ be a solution of (2) with $`f_e \neq 0`$. Put $`u = 1/f_e`$, let $`f'`$ be the restriction of $`f`$ to $`E \setminus e`$, and let $`A = n_i(f) - f_e`$ and $`B = n_j(f) - f_e`$. Put $`M = A + B - 1`$; this is the number $`n`$ of $`f'`$ at the contracted vertex of $`G/e`$. A short computation gives
 
-## Step 5. Gamma(G) = Sym(LL(G))
+```math
+1 - C_e(f) = u h \quad \text{with} \quad h = \frac{A B u + M}{(A u + 1)(B u + 1)}.
+```
 
-Induction on |E|. If G has at most one cycle, L(G) <= 2 and Step 1 is enough. Let G have cycle rank at least 2.
-Write S ~ S' if S = S' or the transposition (S S') is in Gamma(G). This is a Gamma(G)-invariant equivalence
-relation, and {} ~ C for every cycle C.
+So $`f`$ is a solution over $`\sigma_\delta(c')`$, $`\delta \neq 0`$, if and only if $`\delta = u h`$ and $`c'_x = f_x (1 + f_x) / (N_k N_l)`$ for all edges $`x \neq e`$ with ends $`k, l`$, where $`N_k = n_k`$ for $`k \neq i, j`$ and
 
-* S misses a non-bridge e. G - e is connected and contains a cycle C. By induction some g in Gamma(G) induces on A_e
-  a permutation with {} -> {} and C -> S. So {} ~ S.
-* S misses a bridge b. S = (S1, S2) in LL(G1) x LL(G2). If S1 is not empty, G1 has a cycle C1 and an element (g1, 1)
-  gives ({},{}) ~ (S1,{}). In the same way ({},{}) ~ ({},S2). An element (h, 1) with h({}) = S1 gives
-  (S1,{}) ~ (S1,S2). So {} ~ S.
+```math
+N_i = \delta\, n_i = \frac{A B u + M}{B u + 1}, \qquad N_j = \delta\, n_j = \frac{A B u + M}{A u + 1}.
+```
 
-So the class of {} contains every S except possibly S = E. The classes have equal size because Gamma(G) is transitive,
-and L(G) >= 3. So there is one class, and Gamma(G) contains all transpositions.
+The right sides define an analytic map $`\Phi : (u, f') \mapsto (\delta, c')`$ also at $`u = 0`$. There $`N_i = N_j = M`$, so $`\Phi(0, f') = (0, C^{G/e}(f'))`$, and the derivative of $`\delta`$ with respect to $`u`$ is $`M`$. Hence $`\Phi`$ is a local homeomorphism at $`(0, f')`$ for every simple solution $`f'`$ of the system of $`G/e`$. So for small $`\delta \neq 0`$ the $`L(G/e)`$ solutions over each point of $`\gamma_k`$ give $`L(G/e)`$ different simple solutions over the corresponding point of $`\sigma_\delta(\gamma_k)`$. They have large $`f_e = 1/u`$, and they move like the solutions over $`\gamma_k`$.
 
-## Step 6. From (D, omega) to a generic z-line
+**Bounded solutions.** Let $`T`$ be fat, $`p = \deg_T(i)`$ and $`q = \deg_T(j)`$. Then $`T`$ is leafless in $`G`$. Take a point of $`\gamma_k`$, a path to $`c^0`$ as in the definition of reachable, and follow the solution $`-1_T`$ along this path. The variables $`f_x`$ of $`e`$ and of all edges that touch $`e`$ stay constant, because $`f_x (1 + f_x) = 0`$. We end in a simple solution $`f`$ over $`c^0`$ with $`f_e = 0`$ and $`n_i = 1 - p`$, $`n_j = 1 - q`$. Now replace $`f_e = 0`$ by
 
-Over a Zariski open set of lines the projection along the z-direction is a locally trivial fibration, so the group Gamma_z of a generic
-z-line is normal in Gamma(G) = Sym(LL(G)). By Step 4 it contains a transposition. So Gamma_z = Sym(LL(G)). QED
+```math
+f_e = \frac{(p - 1)(q - 1)}{p + q - 1}.
+```
 
-## Numerical checks
+Then $`f_e (1 + f_e) = (1 - p + f_e)(1 - q + f_e)`$, and the new values
 
-These are floating point experiments. They support the argument and are not part of the proof.
+```math
+n_i = -\frac{p (p - 1)}{p + q - 1}, \qquad n_j = -\frac{q (q - 1)}{p + q - 1}
+```
 
-* Key lemma, random unicyclic graphs with random constants c <= 1: 321 circles around N were followed to the end. All 115 with
-  c = (1,...,1) gave the swap and all 206 others were trivial. In 23 more cases the path tracker stopped early.
-* The circle around N in full graphs gave a single transposition for the dipole D3, two digons at a vertex, two digons and two triangles joined by a bridge, K4, and three
-  digons in a chain and on a star. The tracker stopped early in some of the runs. A first run on the chain once gave another
-  cycle type, because the couplings outside G0 were too large for the radius of the circle. With smaller couplings this did not happen again.
-* For the prism (50 sheets) the tracker did not finish, so that graph was not checked.
+are nonzero. So we get a solution over $`\sigma_0(c')`$. It is again simple. Indeed, the equations of the edges that do not touch $`e`$ do not contain $`f_e`$, for the edges $`x`$ that touch $`e`$ we have $`f_x (1 + f_x) = 0`$ and $`1 + 2 f_x \neq 0`$, and $`f_e (1 + f_e) - (1 - p + f_e)(1 - q + f_e)`$ is linear in $`f_e`$ with the nonzero coefficient $`p + q - 1`$. Different $`T`$ give different solutions. They persist for small $`\delta`$, with bounded $`f_e`$.
+
+**Conclusion.** For small $`\delta \neq 0`$ we have found $`L(G/e) + \phi = L(G)`$ simple solutions over every point of $`\sigma_\delta(\gamma_k)`$, uniformly by compactness. So these points are in $`U(G)`$ and there are no other solutions. If only couplings of edges that touch $`e`$ move along $`\gamma_k`$, then $`\sigma_0(\gamma_k)`$ is constant. So for small $`\delta`$ each bounded solution stays near its starting point and returns to it. ∎
+
+## 5. One transposition
+
+> **Lemma 6.** Let $`x`$ be an edge such that $`G - x`$ is connected. Then some loop in $`U(G)`$ that moves only the coupling $`c_x`$ acts as a transposition.
+>
+> Lean: `oneSwap_of_links`.
+
+*Proof.* We use induction on the number of edges. If all edges are loops, then $`G`$ has one vertex, and we use Lemma 3. Otherwise $`G - x`$ is connected with at least two vertices, so at an end of $`x`$ there is an edge $`e \neq x`$ with two different ends. The graph $`(G/e) - x`$ is connected, and by induction there is a loop $`\gamma`$ in $`U(G/e)`$ at some $`c'`$ that moves only $`c'_x`$ and acts as a transposition. This remains true if we translate $`\gamma`$ by a small vector.
+
+We need reachable points. Let $`c^0`$ be $`0`$ on $`e`$ and on the edges that touch $`e`$, and equal to $`c'`$ elsewhere. By (W2) with $`D = 0`$, the set of all $`t \in \mathbb{C}`$ with $`t^2 c^0 \notin U(G)`$ is finite, and it does not contain $`0`$. So for some $`t`$ close to $`1`$ the point $`t^2 c^0`$ is in $`U(G)`$ and can be joined to $`0`$ by a path of points $`s^2 c^0 \in U(G)`$. We translate $`\gamma`$ so that it starts at $`t^2 c'`$. Since $`x`$ touches $`e`$, all points of the new loop are reachable, and Proposition 5 gives a loop for $`G`$ that moves only $`c_x`$ and acts as a transposition. ∎
+
+## 6. Lines
+
+For $`b = (D, w)`$ the energies correspond to a line in the space of couplings. In the coordinate $`t = 1/z`$ it is
+
+```math
+c_b(t)_e = \frac{w_e^2\, t^2}{(1 - D_i t)(1 - D_j t)} \quad (e = ij), \qquad c_b(0) = 0. \tag{3}
+```
+
+By (W2) the set $`Z_b`$ of all $`t`$ with $`1 - D_i t = 0`$ for some $`i`$ or $`c_b(t) \notin U(G)`$ is finite, and $`0 \notin Z_b`$. Let $`\Gamma_b`$ be the group of the permutations of the fibre over $`0`$ given by the loops $`c_b \circ \gamma`$, where $`\gamma`$ is a loop in $`\mathbb{C} \setminus Z_b`$ at $`0`$ (Lean: `lineGroup`).
+
+> **Proposition 7.** There is a nonzero polynomial $`R`$ with $`\Gamma_b = \Gamma(G)`$ for all $`b`$ with $`R(b) \neq 0`$.
+>
+> Lean: `eventually_lineGroup_le` for (a), `exists_constant_lineGroup` for (b), `loopGroup_le` for (c).
+
+*Proof.* **(a) For every $`b_0`$ we have $`\Gamma_{b_0} \subseteq \Gamma_b`$ for all $`b`$ near $`b_0`$.** Take finitely many loops $`\gamma`$ in $`\mathbb{C} \setminus Z_{b_0}`$ that give all elements of $`\Gamma_{b_0}`$. Since $`U(G)`$ is open, $`c_b \circ \gamma`$ lies in $`U(G)`$ for $`b`$ near $`b_0`$ and is homotopic to $`c_{b_0} \circ \gamma`$ there.
+
+**(b) The group $`\Gamma_b`$ is the same for all $`b`$ outside the zero set of a nonzero polynomial $`R`$.** By (W1), after clearing denominators, there is a nonzero polynomial $`Q(b, t)`$ such that for generic $`b`$ every $`t \in Z_b`$ is a zero of $`Q(b, \cdot)`$. Take such a $`Q`$ with least degree in $`t`$. Then $`Q`$ is not divisible by $`t`$, since $`0 \notin Z_b`$, and it has no multiple factor of positive degree in $`t`$. So there is a nonzero polynomial $`R`$ such that for $`R(b) \neq 0`$ all zeros of $`Q(b, \cdot)`$ are simple and nonzero, and their number is constant. Near a point $`b_1`$ with $`R(b_1) \neq 0`$ the zeros are continuous functions of $`b`$. So for $`b`$ near $`b_1`$ there are homeomorphisms $`h_s`$ of the plane, $`0 \le s \le 1`$, that depend continuously on $`s`$, fix $`0`$ and move the zeros for $`b`$ to the zeros for $`b_s = (1 - s) b + s b_1`$, with $`h_0 = \mathrm{id}`$. Let $`\gamma`$ be a loop in $`\mathbb{C} \setminus Z_b`$ at $`0`$. After a homotopy it avoids the zeros of $`Q(b, \cdot)`$. Then the loops $`c_{b_s} \circ h_s \circ \gamma`$ lie in $`U(G)`$, and for $`s = 1`$ this is a loop on the line of $`b_1`$. This gives $`\Gamma_b \subseteq \Gamma_{b_1}`$. Together with (a), $`\Gamma_b`$ is locally constant on $`\{R \neq 0\}`$, which is path connected.
+
+**(c)** Let $`\Gamma'`$ be the group in (b). By (a) we have $`\Gamma_{b_0} \subseteq \Gamma'`$ for every $`b_0`$, because $`\{R \neq 0\}`$ is dense. It remains to show that every loop $`c(s)`$, $`0 \le s \le 1`$, in $`U(G)`$ at $`0`$ gives an element of $`\Gamma'`$. For fixed $`s`$ the points $`t^2 c(s)`$ form the line of $`D = 0`$, $`w_e = \sqrt{c_e(s)}`$. Choose a path $`p_s`$ from $`0`$ to $`1`$ in the $`t`$-plane that avoids the bad points of this line. Let $`g_s`$ be the permutation of the loop that follows $`c`$ up to the time $`s`$ and returns to $`0`$ along $`t^2 c(s)`$, $`t \in p_s`$. Another choice of $`p_s`$ changes $`g_s`$ by an element of the group of this line, which is contained in $`\Gamma'`$. For $`s'`$ near $`s`$ we can use the same path, and then $`g_{s'} = g_s`$. So the coset of $`g_s`$ modulo $`\Gamma'`$ does not depend on $`s`$. For $`s = 0`$ it is trivial, and $`g_1`$ is the permutation given by the loop $`c`$. ∎
+
+## 7. Proof of the theorem
+
+> **Lemma 8.** Let $`X`$ be a finite set and let $`H \le \mathrm{Sym}(X)`$ be transitive and contain a transposition. Let $`Y \subseteq X`$ with $`|X| < 2\,|Y|`$, and suppose that every permutation of $`Y`$ is the restriction of an element of $`H`$. Then $`H = \mathrm{Sym}(X)`$.
+>
+> Lean: `eq_top_of_large_part`.
+
+*Proof.* Write $`a \sim b`$ if $`a = b`$ or the transposition $`(a\ b)`$ is in $`H`$. This is an equivalence relation, and it is invariant under $`H`$. So all classes have the same size, and this size is at least $`2`$. If the points of $`Y`$ were in different classes, there would be $`|Y|`$ classes with at least two elements, and $`|X| \ge 2\,|Y|`$. So two points of $`Y`$ are equivalent, and then all points of $`Y`$ are. The class that contains $`Y`$ has more than half of the elements of $`X`$, so it is the only one. ∎
+
+> **Theorem 9.** $`\Gamma(G) = \mathrm{Sym}`$ for every finite connected multigraph $`G`$.
+>
+> Lean: `loopGroup_eq_top_of_lines`, `exists_generic_full`.
+
+*Proof.* We use induction on the number of edges. If $`L(G) = 1`$, there is nothing to prove. If all edges are loops, we use Lemma 3. Otherwise let $`e`$ be an edge with two different ends. By induction $`\Gamma(G/e) = \mathrm{Sym}`$, and by Proposition 7 there is a line $`c_{b'}`$ of $`G/e`$ with $`\Gamma_{b'} = \mathrm{Sym}`$. For every permutation $`g`$ of the solutions over $`0`$ choose a loop $`\gamma_g`$ on this line that gives $`g`$.
+
+Let $`b`$ be the coefficients for $`G`$ that agree with $`b'`$, where both ends of $`e`$ get the value $`D`$ of the contracted vertex and $`w`$ is $`0`$ on $`e`$ and on the edges that touch $`e`$. For an edge $`x`$ that does not touch $`e`$ the couplings $`c_b(t)_x`$ and $`c_{b'}(t)_x`$ agree. So $`c_{b'}(t)`$ is reachable for all $`t \notin Z_b`$. We can choose the loops $`\gamma_g`$ so that they avoid the finite set $`Z_b`$.
+
+By Proposition 5 and Lemma 4, all permutations of a set of more than half of the sheets of $`G`$ come from elements of the group of $`G`$ at a suitable base point. This group is transitive by Lemma 2. Since $`L(G) \ge 2`$, there is a nonempty leafless set, so $`G`$ is not a tree and there is an edge $`x`$ such that $`G - x`$ is connected. By Lemma 6 the group contains a transposition. Now Lemma 8 gives the claim. ∎
+
+**Proof of Theorem 1.** Let $`P = R`$ be the polynomial of Proposition 7, and let $`P(D, w) \neq 0`$. Then $`\Gamma_b = \mathrm{Sym}`$ for $`b = (D, w)`$. Let $`F`$ contain $`0`$, all $`z \neq 0`$ with $`1/z \in Z_b`$, and the finitely many exceptional energies in (W2). For $`z \notin F`$ the admissible solutions are the solutions of (2) for $`c = c_b(1/z)`$, and they are simple. So over $`\mathbb{C} \setminus F`$ they form the pullback of the covering of $`U(G)`$ under $`z \mapsto c_b(1/z)`$, which has $`L(G)`$ sheets.
+
+Let $`z_0 \notin F`$, and let $`g`$ be a permutation of the fibre over $`z_0`$. A path from $`0`$ to $`1/z_0`$ in $`\mathbb{C} \setminus Z_b`$ carries $`g`$ to an element of $`\Gamma_b`$. So $`g`$ is given by a loop in $`\mathbb{C} \setminus Z_b`$ at $`1/z_0`$. By a homotopy in $`\mathbb{C} \setminus Z_b`$ we can move this loop away from $`0`$ and from the points $`1/z`$, $`z \in F \setminus \{0\}`$. Then $`z = 1/t`$ gives the required loop in $`\mathbb{C} \setminus F`$. ∎

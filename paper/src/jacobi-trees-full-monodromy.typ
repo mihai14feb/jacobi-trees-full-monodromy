@@ -60,7 +60,7 @@ Let $U(G)$ be the set of all $c in CC^E$ with at least $L(G)$ simple solutions. 
 Let $Gamma(G)$ be the group of the permutations of the fibre over $0$ given by the loops in $U(G)$.
 
 #stmt("Lemma 2")[The covering space over $U(G)$ is path connected. So $U(G)$ is path connected and $Gamma(G)$ is transitive.]
-#proof[The covering space is an open subset of $CC^E$. By (W1) it contains the complement of the zero set of a nonzero polynomial in $f$; the polynomial is nonzero because $C$ is a local homeomorphism at $f = 0$. Such a complement is dense, and it is path connected because the complex line through two of its points meets the zero set in finitely many points.]
+#proof[The covering space is an open subset of $CC^E$. By (W1) it contains the complement of the zero set of a nonzero polynomial in $f$; the polynomial is nonzero because $C$ is a local homeomorphism at $f = 0$. Such a complement is dense, and it is path connected because the complex line through two of its points meets the zero set in finitely many points. An open set with a dense path connected subset is path connected.]
 
 By Lemma 2 the choice of the base point does not matter: a path from $c$ to $0$ identifies the groups.
 
@@ -100,7 +100,7 @@ _Bounded solutions._ Let $T$ be fat, $p = deg_T (i)$ and $q = deg_T (j)$. Then $
 $ f_e = ((p - 1)(q - 1))/(p + q - 1). $
 Then $f_e (1 + f_e) = (1 - p + f_e)(1 - q + f_e)$, and the new values
 $ n_i = -(p (p - 1))/(p + q - 1), quad quad n_j = -(q (q - 1))/(p + q - 1) $
-are nonzero. So we get a solution over $sigma_0 (c')$, and it is again simple. Different $T$ give different solutions. They persist for small $delta$, with bounded $f_e$.
+are nonzero. So we get a solution over $sigma_0 (c')$. It is again simple. Indeed, the equations of the edges that do not touch $e$ do not contain $f_e$, for the edges $x$ that touch $e$ we have $f_x (1 + f_x) = 0$ and #box($1 + 2 f_x != 0$), and $f_e (1 + f_e) - (1 - p + f_e)(1 - q + f_e)$ is linear in $f_e$ with the nonzero coefficient #box($p + q - 1$). Different $T$ give different solutions. They persist for small $delta$, with bounded $f_e$.
 
 _Conclusion._ For small $delta != 0$ we have found $L(G\/e) + phi.alt = L(G)$ simple solutions over every point of $sigma_delta (gamma_k)$, uniformly by compactness. So these points are in $U(G)$ and there are no other solutions. If only couplings of edges that touch $e$ move along $gamma_k$, then $sigma_0 (gamma_k)$ is constant. So for small $delta$ each bounded solution stays near its starting point and returns to it.]
 
@@ -184,7 +184,7 @@ The proofs use only the standard axioms `propext`, `Classical.choice` and `Quot.
 
 + The word "generic" cannot be omitted. For uniform coefficients on an edge-transitive graph the component of the Green function has only two sheets @watanabe[Proposition 6.16].
 + For a disconnected graph the group is contained in the product of the groups of the components.
-+ The repository also contains an earlier proof by another route, in which the transpositions come from small circles around the zeros of signed determinants $det(D - z + A)$. That proof is not formalized.
++ The file `EARLIER_PROOF.md` in the repository contains an earlier proof by another route, in which the transpositions come from small circles around the zeros of signed determinants $det(D - z + A)$. That proof is not formalized.
 + On 25 December 2026 we searched arXiv, Zenodo, GitHub and the web for an earlier proof of the conjecture and found none. We may have missed one.
 + The mathematics and the code were developed with AI assistance.
 

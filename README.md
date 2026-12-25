@@ -4,7 +4,7 @@ A proof of Conjecture 16.1 of Yusuke Watanabe, *Gaussian Belief Propagation and 
 ([arXiv 2611.29381](https://arxiv.org/abs/2611.29381)), for every finite connected multigraph, verified in Lean 4.
 
 **Paper:** [Full symmetric monodromy for periodic Jacobi matrices on trees](paper/jacobi-trees-full-monodromy.pdf) (6 pages, Typst
-source in `paper/src/`).
+source in `paper/src/`). The same proof in Markdown: [PROOF.md](PROOF.md).
 **Lean 4:** the statement is in [Statement.lean](lean/JacobiMonodromy/Statement.lean), the final theorem in
 [Main.lean](lean/JacobiMonodromy/Main.lean).
 
@@ -67,8 +67,10 @@ K3,3.
 | Generic lines have the full group | Proposition 7 | `exists_constant_lineGroup`, `loopGroup_le` |
 | The criterion for the symmetric group | Lemma 8 | `eq_top_of_large_part` |
 
-[PROOF.md](PROOF.md) contains an earlier proof on paper by a different route, with circles around the zeros of signed determinants.
-It is not formalized. An AI review by Gemini found no error in it and asked for three clarifications, which are in the text.
+[PROOF.md](PROOF.md) contains the full proof from the paper in Markdown, with the names of the Lean theorems.
+[EARLIER_PROOF.md](EARLIER_PROOF.md) contains a first proof on paper by a different route, with circles around the zeros of signed
+determinants. It is not formalized. An AI review by Gemini found no error in this first proof and asked for three clarifications, which
+are in the text.
 
 ## What comes from others
 
