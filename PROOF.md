@@ -1,6 +1,7 @@
 # Full symmetric monodromy (Conjecture 16.1 of arXiv 2611.29381, Y. Watanabe)
 
-Paper proof, 25 December 2026. Not refereed. Not formalized in Lean yet.
+First proof, on paper, 25 December 2026. Not refereed and not formalized. The proof that is verified in Lean 4 takes a different, shorter route:
+see the [paper](paper/jacobi-trees-full-monodromy.pdf).
 
 ## Statement
 

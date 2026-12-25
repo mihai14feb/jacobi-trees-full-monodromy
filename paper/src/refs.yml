@@ -1,0 +1,14 @@
+watanabe:
+  type: article
+  title: "Gaussian belief propagation and periodic Jacobi matrices on trees: spectral curve, antibound poles, and fixed points"
+  author: Watanabe, Yusuke
+  date: 2026
+  serial-number:
+    arxiv: "2611.29381"
+  url: https://arxiv.org/abs/2611.29381
+watanabelean:
+  type: web
+  title: "gaussian-bp-jacobi-lean, commit 18e6de1"
+  author: Watanabe, Yusuke
+  date: 2026
+  url: https://github.com/ywatanabex/gaussian-bp-jacobi-lean
